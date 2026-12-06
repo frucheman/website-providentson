@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Data Detectives</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<style>
+
+:root{
+--primary:#0D47A1;
+--secondary:#1565C0;
+--light:#F4F7FB;
+}
+
+body{
+font-family:Segoe UI,Arial,sans-serif;
+margin:0;
+background:var(--light);
+}
+
+header{
+background:var(--primary);
+color:white;
+padding:20px;
+}
+
+header h1{
+margin:0;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.tabs{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:20px;
+}
+
+.tab-button{
+padding:12px 16px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#ddd;
+}
+
+.tab-button.active{
+background:var(--primary);
+color:white;
+}
+
+.tab{
+display:none;
+}
+
+.tab.active{
+display:block;
+}
+
+textarea{
+width:100%;
+min-height:120px;
+padding:10px;
+margin-top:8px;
+margin-bottom:16px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:var(--primary);
+color:white;
+}
+
+td,th{
+padding:8px;
+border:1px solid #ccc;
+text-align:center;
+}
+
+.check{
+padding:6px 0;
+font-size:1.1em;
+}
+
+.help-icon{
+display:inline-block;
+width:18px;
+height:18px;
+line-height:18px;
+text-align:center;
+background:#1565C0;
+color:white;
+border-radius:50%;
+font-size:12px;
+cursor:help;
+position:relative;
+}
+
+.tooltip{
+display:none;
+position:absolute;
+top:20px;
+left:20px;
+width:260px;
+background:white;
+border:1px solid #ccc;
+padding:10px;
+border-radius:8px;
+z-index:9999;
+color:black;
+}
+
+.help-icon:hover .tooltip{
+display:block;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+<h1>Data Detectives</h1>
+
+<p>
+What Story Is Hidden in the Data?
+</p>
+
+<p>
+AC9TDI10P01 • AC9TDI10P02
+</p>
+
+</header>
+
+<div class="container">
+
+<div class="tabs">
+
+<button class="tab-button active"
+onclick="openTab('prediction',this)">
+Prediction
+</button>
+
+<button class="tab-button"
+onclick="openTab('dataset',this)">
+Dataset
+</button>
+
+<button class="tab-button"
+onclick="openTab('analysis',this)">
+Analysis
+</button>
+
+<button class="tab-button"
+onclick="openTab('reflection',this)">
+Reflection
+</button>
+
+<button class="tab-button"
+onclick="openTab('extension',this)">
+Extension
+</button>
+
+<button class="tab-button"
+onclick="openTab('export',this)">
+Export Report
+</button>
+
+<button class="tab-button"
+onclick="openTab('teacher',this)">
+Teacher Notes
+</button>
+
+</div>
+
+<!-- Prediction -->
+
+<div id="prediction" class="tab active">
+
+<div class="card">
+
+<h2>Prediction</h2>
+
+<label>
+What relationship do you expect to find between screen time and sleep?
+</label>
+
+<textarea id="prediction1"></textarea>
+
+<label>
+Do you predict a strong, weak or no relationship?
+</label>
+
+<select id="prediction2">
+
+<option>Strong Relationship</option>
+<option>Weak Relationship</option>
+<option>No Relationship</option>
+
+</select>
+
+<br><br>
+
+<label>
+What limitations might exist in the dataset?
+</label>
+
+<textarea id="prediction3"></textarea>
+
+</div>
+
+</div>
+
+<!-- Dataset -->
+
+<div id="dataset" class="tab">
+
+<div class="card">
+
+<h2>Dataset</h2>
+
+<table>
+
+<tr>
+<th>Student</th>
+<th>Screen Time (h)</th>
+<th>Sleep (h)</th>
+</tr>
+
+<tr><td>A</td><td>7.2</td><td>5.5</td></tr>
+<tr><td>B</td><td>4.1</td><td>7.8</td></tr>
+<tr><td>C</td><td>2.9</td><td>8.2</td></tr>
+<tr><td>D</td><td>6.5</td><td>6.0</td></tr>
+<tr><td>E</td><td>3.0</td><td>8.5</td></tr>
+<tr><td>F</td><td>5.8</td><td>6.7</td></tr>
+<tr><td>G</td><td>2.7</td><td>8.8</td></tr>
+<tr><td>H</td><td>8.1</td><td>5.0</td></tr>
+<tr><td>I</td><td>4.8</td><td>7.1</td></tr>
+<tr><td>J</td><td>6.9</td><td>5.9</td></tr>
+
+</table>
+
+<br>
+
+<p>
+Records: 10
+</p>
+
+<p>
+Average Screen Time: 5.2 h
+</p>
+
+<p>
+Average Sleep: 7.0 h
+</p>
+
+</div>
+
+</div>
+
+<!-- Analysis -->
+
+<div id="analysis" class="tab">
+
+<div class="card">
+
+<h2>Analysis</h2>
+
+<canvas id="analysisChart"
+style="max-height:500px;">
+</canvas>
+
+<hr>
+
+<div
+id="detectiveFindings"
+style="
+background:#e8f5e9;
+padding:16px;
+border-radius:12px;
+margin-top:20px;
+">
+
+<h2>🔎 Data Detective Findings</h2>
+
+<p>
+<strong>Relationship:</strong>
+<span id="relationshipDisplay">
+Waiting for analysis...
+</span>
+</p>
+
+<p>
+
+<strong>
+
+Correlation
+
+<span class="help-icon">
+
+ⓘ
+
+<span class="tooltip">
+
+Correlation measures how strongly
+two variables move together.
+
++1 = Strong Positive Relationship
+
+0 = No Relationship
+
+-1 = Strong Negative Relationship
+
+Correlation helps us identify patterns,
+but it does not prove that one variable
+causes the other.
+
+</span>
+
+</span>
+
+:</strong>
+
+<span id="correlationDisplay">
+Waiting for analysis...
+</span>
+
+</p>
+
+<p>
+<strong>Reliability:</strong>
+<span id="reliabilityDisplay">
+Waiting for analysis...
+</span>
+</p>
+
+<p>
+<strong>Potential Outlier:</strong>
+<span id="outlierDisplay">
+Waiting for analysis...
+</span>
+</p>
+
+
+
+</div>
+
+
+</div>
+
+<div
+class="warning-box"
+style="
+background:#fff3cd;
+padding:12px;
+margin-top:20px;
+border-left:5px solid #f0ad4e;
+">
+
+⚠ <strong>Correlation does not prove causation.</strong>
+
+The graph may show a relationship,
+but it does not prove that one
+variable causes the other.
+
+</div>
+
+<hr>
+
+<h2>Your Analysis</h2>
+
+<label>
+1. What trend can you see in the graph?
+</label>
+
+<textarea
+id="analysisResponse1"
+placeholder="Describe the relationship you observe..."
+></textarea>
+
+<label>
+2. What evidence supports your conclusion?
+</label>
+
+<textarea
+id="analysisResponse2"
+placeholder="Use data from the graph or findings card..."
+></textarea>
+
+<label>
+3. Is there an outlier? Explain why it stands out.
+</label>
+
+<textarea
+id="analysisResponse3"
+placeholder="Describe the unusual result..."
+></textarea>
+<hr>
+
+<h2>Your Conclusion</h2>
+
+<p>
+Use the evidence from the graph
+and Data Detective Findings to
+develop a conclusion.
+</p>
+
+<h3>Claim</h3>
+
+<p>
+What is the strongest conclusion
+you can justify from the data?
+</p>
+
+<textarea
+id="claim"
+placeholder="State your conclusion..."
+></textarea>
+
+<h3>Evidence</h3>
+
+<p>
+What evidence from the graph,
+correlation or dataset supports
+your claim?
+</p>
+
+<textarea
+id="evidence"
+placeholder="Use data and patterns as evidence..."
+></textarea>
+
+<h3>Reasoning</h3>
+
+<p>
+Explain why the evidence supports
+your claim.
+
+Remember:
+Correlation does not necessarily
+mean causation.
+</p>
+
+<textarea
+id="reasoning"
+placeholder="Explain your reasoning..."
+></textarea>
+</div>
+</div>
+
+<!-- Reflection -->
+
+<div id="reflection" class="tab">
+
+<div class="card">
+
+<h2>Reflection</h2>
+
+<p>
+Data analysts do more than identify trends.
+They evaluate how trustworthy their conclusions are.
+</p>
+
+<hr>
+
+<h3>How confident are you in your conclusion?</h3>
+
+<p>
+Consider:
+</p>
+
+<ul>
+<li>How strong was the correlation?</li>
+<li>How consistent was the pattern?</li>
+<li>Was there any contradictory evidence?</li>
+</ul>
+
+<textarea
+id="reflection1"
+placeholder="Explain how confident you are in your conclusion and why..."
+></textarea>
+
+<hr>
+
+<h3>What limitations exist in this dataset?</h3>
+
+<p>
+Consider:
+</p>
+
+<ul>
+<li>Sample size</li>
+<li>Missing information</li>
+<li>Potential bias</li>
+<li>Accuracy of data collection</li>
+</ul>
+
+<textarea
+id="reflection2"
+placeholder="Describe any weaknesses or limitations in the dataset..."
+></textarea>
+
+<hr>
+
+<h3>What additional data would improve the investigation?</h3>
+
+<p>
+What information would help you draw a stronger conclusion?
+</p>
+
+<textarea
+id="reflection3"
+placeholder="Suggest extra data that would improve the investigation..."
+></textarea>
+
+<div
+style="
+background:#e8f5e9;
+padding:15px;
+border-radius:10px;
+margin-top:20px;
+">
+
+<strong>Data Detective Reflection</strong>
+
+<p>
+
+Good analysts do not simply
+describe patterns.
+
+They evaluate
+how trustworthy the evidence is,
+what limitations exist,
+and what additional information
+would strengthen their conclusions.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Extension -->
+
+<div id="extension" class="tab">
+
+<div class="card">
+
+<h2>Extension</h2>
+
+<ul>
+
+<li>
+Can data show correlation without causation?
+</li>
+
+<li>
+What other factors could influence sleep?
+</li>
+
+<li>
+How might AI analyse larger datasets?
+</li>
+
+</ul>
+
+<h3>Investigation Journal</h3>
+
+<textarea
+id="extensionNotes"
+style="min-height:300px">
+</textarea>
+
+</div>
+
+</div>
+
+<!-- Export -->
+
+<div id="export" class="tab">
+
+<div class="card">
+
+<h2>Export Report</h2>
+
+<div id="predictionStatus"
+class="check">
+⬜ Prediction
+</div>
+
+<div id="datasetStatus"
+class="check">
+✅ Dataset
+</div>
+
+<div id="analysisStatus"
+class="check">
+⬜ Analysis
+</div>
+
+<div id="reflectionStatus"
+class="check">
+⬜ Reflection
+</div>
+
+<div id="extensionStatus"
+class="check">
+⬜ Extension
+
+
+</div>
+<br>
+
+<button onclick="exportPDF()">
+
+📄 Export Report
+
+</button>
+</div>
+
+</div>
+
+<!-- Teacher Notes -->
+
+<div id="teacher" class="tab">
+
+<div class="card">
+
+<h2>Teacher Notes</h2>
+
+<p>
+
+AC9TDI10P02
+
+Analyse and visualise data
+interactively to identify
+trends and outliers and
+draw conclusions.
+
+</p>
+
+<p>
+
+AC9TDI10P01
+
+Develop techniques to
+acquire, store and
+validate data.
+
+</p>
+
+<hr>
+
+<p>
+
+Expected Finding:
+
+Higher Screen Time
+
+↓
+
+Lower Sleep
+
+</p>
+
+<p>
+
+Correlation
+≠
+Causation
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const screenTime = [
+7.2,4.1,2.9,6.5,3.0,
+5.8,2.7,8.1,4.8,6.9
+];
+
+const sleepTime = [
+5.5,7.8,8.2,6.0,8.5,
+6.7,8.8,5.0,7.1,5.9
+];
+
+let analysisChart = null;
+
+const STORAGE_KEY =
+"dataDetectivesBuild1";
+
+function openTab(id,btn){
+
+document.querySelectorAll('.tab')
+.forEach(tab=>{
+
+tab.classList.remove('active');
+
+});
+
+document.querySelectorAll(
+'.tab-button'
+).forEach(button=>{
+
+button.classList.remove(
+'active'
+);
+
+});
+
+document.getElementById(id)
+.classList.add('active');
+
+btn.classList.add('active');
+}
+
+function calculateCorrelation(x,y){
+
+    const n = x.length;
+
+    const meanX =
+    x.reduce((a,b)=>a+b,0)/n;
+
+    const meanY =
+    y.reduce((a,b)=>a+b,0)/n;
+
+    let numerator = 0;
+    let denomX = 0;
+    let denomY = 0;
+
+    for(let i=0;i<n;i++){
+
+        const dx =
+            x[i] - meanX;
+
+        const dy =
+            y[i] - meanY;
+
+        numerator +=
+            dx * dy;
+
+        denomX +=
+            dx * dx;
+
+        denomY +=
+            dy * dy;
+    }
+
+    return numerator /
+    Math.sqrt(
+        denomX * denomY
+    );
+}
+
+function drawAnalysisChart(){
+
+    const points =
+    screenTime.map(
+        (value,index)=>({
+
+            x:value,
+            y:sleepTime[index]
+
+        })
+    );
+
+    if(analysisChart){
+
+        analysisChart.destroy();
+    }
+
+    analysisChart =
+    new Chart(
+
+        document.getElementById(
+            'analysisChart'
+        ),
+
+        {
+
+            type:'scatter',
+
+            data:{
+                datasets:[{
+
+                    label:
+                    'Screen Time vs Sleep',
+
+                    data:points,
+
+                    backgroundColor:
+                    '#1565C0',
+
+                    pointRadius:6
+
+                }]
+            },
+
+            options:{
+
+                responsive:true,
+
+                scales:{
+
+                    x:{
+                        title:{
+                            display:true,
+                            text:
+                            'Screen Time (h)'
+                        }
+                    },
+
+                    y:{
+                        title:{
+                            display:true,
+                            text:
+                            'Sleep (h)'
+                        }
+                    }
+
+                }
+
+            }
+
+        }
+
+    );
+
+}
+
+function runAnalysis(){
+
+    const r =
+    calculateCorrelation(
+        screenTime,
+        sleepTime
+    );
+
+    drawAnalysisChart();
+
+    const relationship =
+    r > 0
+        ? "Positive Relationship"
+        : "Negative Relationship";
+
+    document
+    .getElementById(
+        'relationshipDisplay'
+    )
+    .innerHTML =
+    relationship;
+
+    let strength;
+
+    if(Math.abs(r) > 0.7){
+
+        strength =
+        "Strong";
+
+    }
+    else if(
+        Math.abs(r) > 0.4
+    ){
+
+        strength =
+        "Moderate";
+
+    }
+    else{
+
+        strength =
+        "Weak";
+
+    }
+
+    document
+    .getElementById(
+        'correlationDisplay'
+    )
+    .innerHTML =
+
+    `${strength}
+    (r = ${r.toFixed(2)})`;
+
+    const maxSleep =
+    Math.max(...sleepTime);
+
+    const index =
+    sleepTime.indexOf(
+        maxSleep
+    );
+
+    document
+    .getElementById(
+        'outlierDisplay'
+    )
+    .innerHTML =
+
+    `Student ${
+        String.fromCharCode(
+            65 + index
+        )
+    }
+
+    Sleep:
+    ${maxSleep} h`;
+}
+
+function saveData(){
+
+const data={};
+
+document
+.querySelectorAll(
+'textarea, select'
+)
+.forEach(el=>{
+
+data[el.id]=el.value;
+
+});
+
+localStorage.setItem(
+STORAGE_KEY,
+JSON.stringify(data)
+);
+
+updateChecklist();
+}
+
+function loadData(){
+
+const saved=
+localStorage.getItem(
+STORAGE_KEY
+);
+
+if(!saved) return;
+
+const data=
+JSON.parse(saved);
+
+Object.keys(data)
+.forEach(key=>{
+
+const el=
+document.getElementById(
+key
+);
+
+if(el){
+
+el.value=data[key];
+
+}
+
+});
+
+updateChecklist();
+runAnalysis();
+}
+
+async function exportPDF(){
+
+    const { jsPDF } =
+        window.jspdf;
+
+    const pdf =
+        new jsPDF();
+
+    let y = 20;
+
+    function addLine(text){
+
+        const lines =
+            pdf.splitTextToSize(
+                text,
+                170
+            );
+
+        pdf.text(
+            lines,
+            15,
+            y
+        );
+
+        y +=
+            lines.length * 6 + 4;
+    }
+
+    addLine(
+        "DATA DETECTIVES REPORT"
+    );
+
+    addLine("");
+
+    addLine(
+        "Prediction 1:"
+    );
+
+    addLine(
+        document.getElementById(
+            'prediction1'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Prediction 2:"
+    );
+
+    addLine(
+        document.getElementById(
+            'prediction2'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Prediction 3:"
+    );
+
+    addLine(
+        document.getElementById(
+            'prediction3'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Analysis Findings"
+    );
+
+    addLine(
+        document.getElementById(
+            'relationshipDisplay'
+        ).innerText
+    );
+
+    addLine(
+        document.getElementById(
+            'correlationDisplay'
+        ).innerText
+    );
+
+    addLine(
+        document.getElementById(
+            'reliabilityDisplay'
+        ).innerText
+    );
+
+    addLine(
+        document.getElementById(
+            'outlierDisplay'
+        ).innerText
+    );
+
+    addLine("");
+
+    addLine(
+        "Claim"
+    );
+
+    addLine(
+        document.getElementById(
+            'claim'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Evidence"
+    );
+
+    addLine(
+        document.getElementById(
+            'evidence'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Reasoning"
+    );
+
+    addLine(
+        document.getElementById(
+            'reasoning'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Reflection"
+    );
+
+    addLine(
+        document.getElementById(
+            'reflection1'
+        ).value
+    );
+
+    addLine(
+        document.getElementById(
+            'reflection2'
+        ).value
+    );
+
+    addLine(
+        document.getElementById(
+            'reflection3'
+        ).value
+    );
+
+    addLine("");
+
+    addLine(
+        "Extension Notes"
+    );
+
+    addLine(
+        document.getElementById(
+            'extensionNotes'
+        ).value
+    );
+
+    pdf.save(
+        'Data-Detectives-Report.pdf'
+    );
+}
+
+function updateChecklist(){
+
+document.getElementById(
+'predictionStatus'
+).innerHTML =
+
+document.getElementById(
+'prediction1'
+).value.trim()
+
+? '✅ Prediction'
+: '⬜ Prediction';
+
+document.getElementById(
+    'analysisStatus'
+).innerHTML =
+
+document.getElementById(
+    'analysisResponse1'
+).value.trim()
+
+document.getElementById(
+    'analysisStatus'
+).innerHTML =
+
+document.getElementById(
+    'claim'
+).value.trim()
+
+? '✅ Analysis'
+: '⬜ Analysis';
+
+document.getElementById(
+'claim'
+).value.trim()
+
+? '✅ Conclusions'
+: '⬜ Conclusions';
+
+document.getElementById(
+'reflectionStatus'
+).innerHTML =
+
+document.getElementById(
+'reflection1'
+).value.trim()
+
+? '✅ Reflection'
+: '⬜ Reflection';
+
+document.getElementById(
+'extensionStatus'
+).innerHTML =
+
+document.getElementById(
+'extensionNotes'
+).value.trim()
+
+? '✅ Extension'
+: '⬜ Extension';
+}
+
+document.addEventListener(
+'input',
+saveData
+);
+
+loadData();
+runAnalysis();
+</script>
+
+</body>
+</html>
