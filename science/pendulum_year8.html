@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<title>Pendulum Investigation Notebook</title>
+
+<style>
+
+:root{
+--primary:#0D47A1;
+--secondary:#1565C0;
+--success:#2E7D32;
+--warning:#F9A825;
+--danger:#C62828;
+--light:#f4f7fb;
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Segoe UI,Arial,sans-serif;
+background:var(--light);
+}
+
+header{
+background:var(--primary);
+color:white;
+padding:20px;
+}
+
+header h1{
+margin:0;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+margin-bottom:20px;
+}
+
+.tabs{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:20px;
+}
+
+.tab-button{
+padding:12px 18px;
+border:none;
+border-radius:10px;
+background:#ddd;
+cursor:pointer;
+font-weight:bold;
+}
+
+.tab-button.active{
+background:var(--primary);
+color:white;
+}
+
+.tab{
+display:none;
+}
+
+.tab.active{
+display:block;
+}
+
+input, textarea{
+width:100%;
+padding:10px;
+margin-top:6px;
+margin-bottom:16px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:var(--primary);
+color:white;
+}
+
+td,th{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+.number-input{
+width:90px;
+}
+
+button{
+padding:10px 16px;
+border:none;
+border-radius:8px;
+background:var(--secondary);
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.stopwatch-launch{
+position:fixed;
+bottom:20px;
+right:20px;
+border-radius:50%;
+width:70px;
+height:70px;
+font-size:28px;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.5);
+}
+
+.modal-content{
+background:white;
+width:320px;
+margin:100px auto;
+padding:20px;
+border-radius:12px;
+text-align:center;
+}
+
+.timer{
+font-size:48px;
+font-weight:bold;
+margin:20px 0;
+}
+
+.teacher{
+background:#fff8e1;
+padding:15px;
+border-left:6px solid var(--warning);
+}
+
+.success-box{
+background:#e8f5e9;
+padding:10px;
+border-radius:8px;
+margin-top:10px;
+}
+
+.help-icon{
+    display:inline-block;
+    width:18px;
+    height:18px;
+    margin-left:6px;
+    border-radius:50%;
+    background:#1565C0;
+    color:white;
+    text-align:center;
+    line-height:18px;
+    font-size:12px;
+    font-weight:bold;
+    cursor:help;
+    position:relative;
+}
+
+.tooltip{
+    display:none;
+    position:absolute;
+    left:25px;
+    top:0;
+    width:320px;
+    background:white;
+    color:black;
+    border:1px solid #ccc;
+    border-radius:8px;
+    padding:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.2);
+    z-index:9999;
+    text-align:left;
+    font-size:13px;
+    line-height:1.4;
+}
+
+.help-icon:hover .tooltip{
+    display:block;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌍 Can We Measure Gravity Ourselves?</h1>
+<p>Using only a pendulum, ruler and stopwatch.</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Group Information</h2>
+
+<label>Group Name</label>
+<input id="groupName">
+
+<label>Student Names</label>
+<input id="studentNames">
+
+<div class="success-box">
+✅ Data automatically saves in your browser.
+</div>
+
+</div>
+
+<div class="tabs">
+
+<button class="tab-button active" onclick="openTab('prediction',this)">Prediction</button>
+
+<button class="tab-button"onclick="openTab('method',this)">Method</button>
+
+<button class="tab-button" onclick="openTab('data',this)">Data Collection</button>
+
+<button class="tab-button" onclick="openTab('analysis',this)">Analysis</button>
+
+<button class="tab-button" onclick="openTab('reflection',this)">Reflection</button>
+
+<button class="tab-button" onclick="openTab('extension',this)">Extension</button>
+
+<button class="tab-button" onclick="openTab('export',this)">Export Report</button>
+
+<button class="tab-button" onclick="openTab('teacher',this)">Teacher Notes</button>
+
+</div>
+
+<div id="prediction" class="tab active">
+
+<div class="card">
+
+<h2>Prediction</h2>
+
+<label>What do you think will happen as the pendulum length increases?</label>
+
+<textarea id="prediction1"></textarea>
+
+<label>
+How close do you think your class will get to the accepted value of gravity (9.81 m/s²)?
+</label>
+
+<textarea id="prediction2"></textarea>
+
+</div>
+
+</div>
+
+<div id="method" class="tab">
+
+<div class="card">
+
+<h2>Method</h2>
+
+<h3>Driving Question</h3>
+
+<p>
+Can we measure Earth's gravitational acceleration
+using only a pendulum, a ruler and a stopwatch?
+</p>
+
+<h3>Equipment</h3>
+
+<ul>
+<li>String</li>
+<li>Heavy nut or weight</li>
+<li>Ruler or tape measure</li>
+<li>Stopwatch</li>
+<li>Interactive Notebook</li>
+</ul>
+
+<h3>Safety</h3>
+
+<ul>
+<li>Do not swing the pendulum towards people.</li>
+<li>Keep the swing angle small.</li>
+<li>Keep walkways clear.</li>
+</ul>
+
+<h3>Investigation Procedure</h3>
+
+<ol>
+<li>
+Construct a pendulum using a length of string
+and a heavy nut.
+</li>
+
+<li>
+Measure the pendulum length from the
+pivot point to the centre of the nut.
+</li>
+
+<li>
+Record the length in centimetres.
+</li>
+
+<li>
+Pull the pendulum back a small distance and
+release without pushing.
+</li>
+
+<li>
+Measure the time taken for
+five complete swings.
+</li>
+
+<li>
+Record the result as Trial 1.
+</li>
+
+<li>
+Repeat for Trial 2 and Trial 3.
+</li>
+
+<li>
+Shorten the pendulum and repeat.
+</li>
+
+<li>
+Collect data for at least
+three different lengths.
+</li>
+
+<li>
+Open the Analysis tab to determine
+your value of gravity.
+</li>
+
+</ol>
+
+</div>
+
+<div class="card">
+
+<h3>Investigation Notes</h3>
+
+<p>
+Use this space for planning,
+observations or recording
+changes to your method.
+</p>
+
+<textarea
+id="methodNotes"
+style="
+width:100%;
+min-height:300px;
+resize:vertical;
+"
+placeholder="Enter method notes here..."
+></textarea>
+
+</div>
+
+</div>
+
+<div id="data" class="tab">
+
+<div class="card">
+
+
+
+<h2>Data Collection</h2>
+
+<button onclick="addRow()">➕ Add Length</button>
+
+<table id="dataTable">
+
+<thead>
+
+<tr>
+    <th rowspan="2">Length (cm)</th>
+
+    <th colspan="4">
+        Time to complete 5 swings (s)
+    </th>
+
+    <th rowspan="2">
+        Period T (s)
+    </th>
+
+    <th rowspan="2">
+        Length (m)
+    </th>
+
+    <th rowspan="2">
+        T² (s²)
+    </th>
+
+    <th rowspan="2">
+        Remove
+    </th>
+</tr>
+
+<tr>
+    <th>Trial 1</th>
+    <th>Trial 2</th>
+    <th>Trial 3</th>
+    <th>Average</th>
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div id="analysis" class="tab">
+
+<div class="card">
+
+<h2>
+Analysis
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+This graph shows the relationship between
+Pendulum Length (m) and T² (s²).
+
+Scientists use graphs to identify patterns
+that are difficult to see in tables.
+
+Typically introduced:
+
+• Year 7 Science
+• Year 7 Mathematics
+
+Further developed in:
+
+• Year 9–10 Science
+• Year 9–10 Mathematics
+• SACE Physics
+
+</span>
+</span>
+
+</h2>
+
+<p>
+Once you enter at least three pendulum lengths,
+your data will be analysed automatically.
+</p>
+
+<canvas id="analysisChart"
+style="max-height:500px;">
+</canvas>
+
+<hr>
+
+<h3>
+
+Best Fit Equation
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+A line of best fit is a mathematical model
+that describes a relationship in data.
+
+This equation predicts how T² changes as
+pendulum length changes.
+
+Typically introduced:
+
+• Year 9 Mathematics
+• Year 10 Science
+
+Extended in:
+
+• SACE Physics
+• SACE Mathematical Methods
+
+</span>
+</span>
+
+</h3>
+
+<div id="equationDisplay">
+Waiting for data...
+</div>
+
+<h3>
+
+R² Value
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+R² measures how closely your data follows
+the line of best fit.
+
+R² ≈ 1 means very consistent data.
+
+Typically introduced:
+
+• Year 10 Mathematics
+• Year 10 Science
+
+Extended in:
+
+• SACE Physics
+• Statistics
+• Mathematical Methods
+
+</span>
+</span>
+
+</h3>
+
+<div id="r2Display">
+Waiting for data...
+</div>
+
+<h3>
+
+Experimental Gravity
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+This is your estimate of Earth's
+gravitational acceleration.
+
+Accepted value:
+
+9.81 m/s²
+
+Your graph is being used to calculate
+gravity from pendulum motion.
+
+Typically introduced:
+
+• Year 8 Science
+
+Further developed in:
+
+• Year 11 Physics
+• Year 12 Physics
+
+</span>
+</span>
+
+</h3>
+
+<div id="gravityDisplay">
+Waiting for data...
+</div>
+
+<h3>
+
+Percentage Error
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+Percentage error compares your result
+with the accepted value.
+
+Lower percentage errors indicate
+greater accuracy.
+
+Typically introduced:
+
+• Year 8 Science
+• Year 8–9 Mathematics
+
+Further developed in:
+
+• Year 10 Science
+• SACE Physics
+• SACE Chemistry
+
+</span>
+</span>
+
+</h3>
+
+<div id="errorDisplay">
+Waiting for data...
+</div>
+
+<h3>
+
+Data Quality
+
+<span class="help-icon">
+ⓘ
+<span class="tooltip">
+
+Scientists evaluate both:
+
+• Accuracy
+• Reliability
+
+Reliable data is consistent.
+
+Accurate data is close to the accepted value.
+
+Typically introduced:
+
+• Year 7–8 Science
+
+Further developed through:
+
+• Year 9–10 Science
+• SACE Physics
+• SACE Chemistry
+• SACE Biology
+
+</span>
+</span>
+
+</h3>
+
+<div id="qualityDisplay">
+Waiting for data...
+</div>
+
+<hr>
+
+<div
+id="heroResult"
+style="
+padding:20px;
+border-radius:12px;
+background:#e8f5e9;
+margin-top:20px;
+font-size:1.1rem;
+">
+
+🌍 Enter experimental data to measure gravity.
+
+</div>
+
+</div>
+
+</div>
+
+
+<div id="reflection" class="tab">
+
+<div class="card">
+
+<h2>Reflection</h2>
+
+<label>
+Was your value higher or lower than the accepted value?
+</label>
+
+<textarea id="reflection1"></textarea>
+
+<label>
+What sources of error may have affected your result?
+</label>
+
+<textarea id="reflection2"></textarea>
+
+<label>
+How could the investigation be improved?
+</label>
+
+<textarea id="reflection3"></textarea>
+
+</div>
+
+</div>
+
+<div id="extension" class="tab">
+
+<div class="card">
+
+<h2>Extension Challenge</h2>
+
+<ul>
+<li>Does changing the mass affect the period?</li>
+<li>Who first studied pendulums?</li>
+<li>Why were pendulums useful in clocks?</li>
+<li>What would happen on the Moon?</li>
+<li>Why does plotting T² create a straight-line relationship?</li>
+</ul>
+
+</div>
+
+<hr>
+
+<h3>Extension Notes</h3>
+
+<p>
+Use this space to record research, answer
+extension questions, draft explanations,
+or make observations about your investigation.
+</p>
+
+<textarea
+id="extensionNotes"
+style="
+width:100%;
+min-height:400px;
+padding:12px;
+resize:vertical;
+font-family:inherit;
+"
+placeholder="Enter your extension notes here..."
+></textarea>
+
+</div>
+
+<div id="export" class="tab">
+
+<div class="card">
+
+<h2>Export Investigation Report</h2>
+
+<p>
+Your report can be exported at any time.
+Incomplete sections will still be included.
+</p>
+
+<h3>Completion Check</h3>
+
+<div id="completionChecklist">
+
+    <div id="predictionStatus">
+        ⬜ Prediction
+    </div>
+
+    <div id="methodStatus">
+        ⬜ Method Notes
+    </div>
+
+    <div id="dataStatus">
+        ⬜ Data Collection
+    </div>
+
+    <div id="analysisStatus">
+        ⬜ Analysis
+    </div>
+
+    <div id="reflectionStatus">
+        ⬜ Reflection
+    </div>
+
+    <div id="extensionStatus">
+        ⬜ Extension Notes
+    </div>
+
+</div>
+
+<br>
+
+<button onclick="exportPDF()">
+📄 Export Investigation Report
+</button>
+
+</div>
+
+</div>
+
+
+<div id="teacher" class="tab">
+
+<div class="card teacher">
+
+<h2>Teacher Notes</h2>
+
+<p><strong>Equation:</strong></p>
+
+<p>T² = (4π²/g)L</p>
+
+<p><strong>Expected slope:</strong> ≈ 4.02</p>
+
+<p><strong>Expected g:</strong> ≈ 9.81 m/s²</p>
+
+<p><strong>Common misconceptions:</strong></p>
+
+<ul>
+<li>Heavier masses swing faster.</li>
+<li>Length measured to bottom of nut.</li>
+<li>Counting half-swings incorrectly.</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+<button class="stopwatch-launch" onclick="openStopwatch()">⏱</button>
+
+<div id="stopwatchModal" class="modal">
+
+<div class="modal-content">
+
+<h2>Stopwatch</h2>
+
+<div id="timerDisplay" class="timer">
+00.00
+</div>
+
+<button onclick="startTimer()">Start</button>
+<button onclick="stopTimer()">Stop</button>
+<button onclick="resetTimer()">Reset</button>
+
+<br><br>
+
+<button onclick="copyTime()">Copy Time</button>
+
+<p id="copyMessage"></p>
+
+<br>
+
+<button onclick="closeStopwatch()">Close</button>
+
+</div>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "pendulumNotebookV2";
+
+let analysisChart = null;
+
+function openTab(id,btn){
+
+document.querySelectorAll('.tab')
+.forEach(t=>t.classList.remove('active'));
+
+document.querySelectorAll('.tab-button')
+.forEach(b=>b.classList.remove('active'));
+
+document.getElementById(id).classList.add('active');
+
+btn.classList.add('active');
+}
+
+function addRow(){
+
+const row=document.createElement('tr');
+
+row.innerHTML=`
+<td><input class="number-input length"></td>
+<td><input class="number-input t1"></td>
+<td><input class="number-input t2"></td>
+<td><input class="number-input t3"></td>
+<td class="avg"></td>
+<td class="period"></td>
+<td class="metres"></td>
+<td class="tsquared"></td>
+<td><button onclick="removeRow(this)">X</button></td>
+`;
+
+document.getElementById('tableBody')
+.appendChild(row);
+
+attachListeners();
+saveData();
+}
+
+function removeRow(btn){
+btn.parentElement.parentElement.remove();
+saveData();
+}
+
+function attachListeners(){
+
+document.querySelectorAll(
+'#tableBody input'
+).forEach(input=>{
+
+input.oninput=()=>{
+calculate();
+saveData();
+};
+
+});
+
+}
+
+function calculate(){
+
+document.querySelectorAll('#tableBody tr')
+.forEach(row=>{
+
+let l=parseFloat(
+row.querySelector('.length').value
+);
+
+let t1=parseFloat(
+row.querySelector('.t1').value
+);
+
+let t2=parseFloat(
+row.querySelector('.t2').value
+);
+
+let t3=parseFloat(
+row.querySelector('.t3').value
+);
+
+if(
+!isNaN(l) &&
+!isNaN(t1) &&
+!isNaN(t2) &&
+!isNaN(t3)
+){
+
+let avg=(t1+t2+t3)/3;
+
+let period=avg/5;
+
+let m=l/100;
+
+let t2calc=period*period;
+
+row.querySelector('.avg').innerText=
+avg.toFixed(2);
+
+row.querySelector('.period').innerText=
+period.toFixed(3);
+
+row.querySelector('.metres').innerText=
+m.toFixed(3);
+
+row.querySelector('.tsquared').innerText=
+t2calc.toFixed(3);
+
+}
+
+});
+testAnalysis();
+updateChecklist();
+}
+
+function drawAnalysisChart(){
+
+    const data =
+        getAnalysisData();
+
+    if(
+        data.lengths.length < 2
+    ){
+        return;
+    }
+
+    const points =
+        data.lengths.map(
+            (length,index)=>({
+                x:length,
+                y:data.tSquaredValues[index]
+            })
+        );
+	const regression =
+    calculateRegression(
+        data.lengths,
+        data.tSquaredValues
+    );
+
+const minX =
+    Math.min(...data.lengths);
+
+const maxX =
+    Math.max(...data.lengths);
+
+const regressionLine = [
+
+    {
+        x:minX,
+        y:
+        regression.slope *
+        minX +
+        regression.intercept
+    },
+
+    {
+        x:maxX,
+        y:
+        regression.slope *
+        maxX +
+        regression.intercept
+    }
+
+];
+    if(analysisChart){
+
+        analysisChart.destroy();
+    }
+
+    const ctx =
+        document.getElementById(
+            'analysisChart'
+        );
+
+    analysisChart =
+        new Chart(ctx,{
+
+            type:'scatter',
+
+            data:{
+				datasets:[
+
+{
+
+    label:'Experimental Data',
+
+    data:points,
+
+    backgroundColor:
+        '#1565C0',
+
+    pointRadius:6
+
+},
+
+{
+
+    label:'Best Fit Line',
+
+    type:'line',
+
+    data:regressionLine,
+
+    borderColor:'#C62828',
+
+    borderWidth:3,
+
+    pointRadius:0,
+
+    fill:false
+
+}
+
+]
+            },
+
+            options:{
+
+                responsive:true,
+
+                scales:{
+
+                    x:{
+                        title:{
+                            display:true,
+                            text:'Length (m)'
+                        }
+                    },
+
+                    y:{
+                        title:{
+                            display:true,
+                            text:'T² (s²)'
+                        }
+                    }
+
+                }
+            }
+
+        });
+
+}
+
+let elapsed = 0;
+let interval = null;
+let running = false;
+let startTime = 0;
+
+function openStopwatch(){
+
+    document.getElementById(
+        'stopwatchModal'
+    ).style.display='block';
+}
+
+function closeStopwatch(){
+
+    document.getElementById(
+        'stopwatchModal'
+    ).style.display='none';
+}
+
+function updateDisplay(){
+
+    document.getElementById(
+        'timerDisplay'
+    ).textContent =
+        (elapsed / 1000).toFixed(2);
+}
+
+function startTimer(){
+
+    if(running) return;
+
+    running = true;
+
+    startTime =
+        Date.now() - elapsed;
+
+    interval = setInterval(()=>{
+
+        elapsed =
+            Date.now() - startTime;
+
+        updateDisplay();
+
+    },10);
+}
+
+function stopTimer(){
+
+    if(!running) return;
+
+    clearInterval(interval);
+
+    running = false;
+}
+
+function resetTimer(){
+
+    clearInterval(interval);
+
+    running = false;
+
+    elapsed = 0;
+
+    updateDisplay();
+}
+
+function copyTime(){
+
+    navigator.clipboard.writeText(
+        (elapsed / 1000).toFixed(2)
+    );
+
+    document.getElementById(
+        'copyMessage'
+    ).textContent =
+        '✅ Time copied';
+
+    setTimeout(()=>{
+
+        document.getElementById(
+            'copyMessage'
+        ).textContent = '';
+
+    },2000);
+}
+
+function getAnalysisData(){
+
+    const lengths = [];
+    const tSquaredValues = [];
+
+    document.querySelectorAll(
+        '#tableBody tr'
+    ).forEach(row=>{
+
+        const length =
+            parseFloat(
+                row.querySelector(
+                    '.metres'
+                ).innerText
+            );
+
+        const tSquared =
+            parseFloat(
+                row.querySelector(
+                    '.tsquared'
+                ).innerText
+            );
+
+        if(
+            !isNaN(length) &&
+            !isNaN(tSquared)
+        ){
+
+            lengths.push(length);
+
+            tSquaredValues.push(
+                tSquared
+            );
+
+        }
+
+    });
+
+    return {
+        lengths,
+        tSquaredValues
+    };
+}
+
+function testAnalysis(){
+	
+    const data =
+        getAnalysisData();
+
+    console.log(data);
+
+    drawAnalysisChart();
+
+    if(
+        data.lengths.length < 3
+    ){
+        return;
+    }
+
+    const regression =
+        calculateRegression(
+            data.lengths,
+            data.tSquaredValues
+        );
+
+    document.getElementById(
+        'equationDisplay'
+    ).innerHTML =
+
+        `T² = ${
+            regression.slope.toFixed(3)
+        }L + ${
+            regression.intercept.toFixed(3)
+        }`;
+
+    document.getElementById(
+        'r2Display'
+    ).innerHTML =
+
+        regression.rSquared.toFixed(4);
+
+    const gravity =
+        (4 * Math.PI * Math.PI) /
+        regression.slope;
+
+    document.getElementById(
+        'gravityDisplay'
+    ).innerHTML =
+
+        gravity.toFixed(2) +
+        ' m/s²';
+
+    const percentError =
+        Math.abs(
+            (gravity - 9.81)
+            / 9.81
+        ) * 100;
+
+    document.getElementById(
+        'errorDisplay'
+    ).innerHTML =
+
+        percentError.toFixed(2) +
+        '%';
+
+    if(percentError < 5){
+
+        document.getElementById(
+            'qualityDisplay'
+        ).innerHTML =
+
+            '🟢 Outstanding';
+
+    }
+    else if(percentError < 10){
+
+        document.getElementById(
+            'qualityDisplay'
+        ).innerHTML =
+
+            '🟡 Good';
+
+    }
+    else{
+
+        document.getElementById(
+            'qualityDisplay'
+        ).innerHTML =
+
+            '🔴 Investigate Errors';
+    }
+
+}
+
+function calculateRegression(x,y){
+
+    const n = x.length;
+
+    let sumX = 0;
+    let sumY = 0;
+    let sumXY = 0;
+    let sumXX = 0;
+
+    for(let i=0;i<n;i++){
+
+        sumX += x[i];
+        sumY += y[i];
+        sumXY += x[i] * y[i];
+        sumXX += x[i] * x[i];
+    }
+
+    const slope =
+        (n*sumXY - sumX*sumY) /
+        (n*sumXX - sumX*sumX);
+
+    const intercept =
+        (sumY - slope*sumX) / n;
+
+    let ssTotal = 0;
+    let ssResidual = 0;
+
+    const meanY = sumY / n;
+
+    for(let i=0;i<n;i++){
+
+        const predicted =
+            slope*x[i] + intercept;
+
+        ssTotal +=
+            (y[i]-meanY)**2;
+
+        ssResidual +=
+            (y[i]-predicted)**2;
+    }
+
+    const rSquared =
+        1 - (ssResidual/ssTotal);
+
+    return {
+        slope,
+        intercept,
+        rSquared
+    };
+}
+
+function updateChecklist(){
+
+    document.getElementById(
+        'predictionStatus'
+    ).innerHTML =
+
+        document.getElementById(
+            'prediction1'
+        ).value.trim()
+
+        ? '✅ Prediction'
+        : '⬜ Prediction';
+
+    document.getElementById(
+        'methodStatus'
+    ).innerHTML =
+
+        document.getElementById(
+            'methodNotes'
+        ).value.trim()
+
+        ? '✅ Method Notes'
+        : '⬜ Method Notes';
+
+    document.getElementById(
+        'reflectionStatus'
+    ).innerHTML =
+
+        document.getElementById(
+            'reflection1'
+        ).value.trim()
+
+        ? '✅ Reflection'
+        : '⬜ Reflection';
+
+    document.getElementById(
+        'extensionStatus'
+    ).innerHTML =
+
+        document.getElementById(
+            'extensionNotes'
+        ).value.trim()
+
+        ? '✅ Extension Notes'
+        : '⬜ Extension Notes';
+
+    document.getElementById(
+        'dataStatus'
+    ).innerHTML =
+
+        document.querySelectorAll(
+            '#tableBody tr'
+        ).length >= 3
+
+        ? '✅ Data Collection'
+        : '⬜ Data Collection';
+
+    document.getElementById(
+        'analysisStatus'
+    ).innerHTML =
+
+        document.getElementById(
+            'equationDisplay'
+        ).innerText !==
+        'Waiting for data...'
+
+        ? '✅ Analysis'
+        : '⬜ Analysis';
+}
+
+function saveData(){
+
+    const data = {
+
+        groupName:
+            document.getElementById('groupName').value,
+
+        studentNames:
+            document.getElementById('studentNames').value,
+
+        prediction1:
+            document.getElementById('prediction1').value,
+
+        prediction2:
+            document.getElementById('prediction2').value,
+
+        reflection1:
+            document.getElementById('reflection1').value,
+
+        reflection2:
+            document.getElementById('reflection2').value,
+
+        reflection3:
+            document.getElementById('reflection3').value,
+
+		extensionNotes:
+			document.getElementById('extensionNotes').value,
+			
+		methodNotes:
+			document.getElementById('methodNotes').value,
+        rows:[]
+    };
+
+    document.querySelectorAll('#tableBody tr')
+    .forEach(row=>{
+
+        const inputs =
+            row.querySelectorAll('input');
+
+        data.rows.push({
+
+            length: inputs[0].value,
+            t1: inputs[1].value,
+            t2: inputs[2].value,
+            t3: inputs[3].value
+
+        });
+
+    });
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+    );
+}
+
+function loadData(){
+
+    const saved =
+        localStorage.getItem(STORAGE_KEY);
+
+    if(!saved) return;
+
+    const data =
+        JSON.parse(saved);
+
+    document.getElementById(
+        'groupName'
+    ).value =
+        data.groupName || '';
+
+    document.getElementById(
+        'studentNames'
+    ).value =
+        data.studentNames || '';
+
+    document.getElementById(
+        'prediction1'
+    ).value =
+        data.prediction1 || '';
+
+    document.getElementById(
+        'prediction2'
+    ).value =
+        data.prediction2 || '';
+
+    document.getElementById(
+        'reflection1'
+    ).value =
+        data.reflection1 || '';
+
+    document.getElementById(
+        'reflection2'
+    ).value =
+        data.reflection2 || '';
+
+    document.getElementById(
+        'reflection3'
+    ).value =
+        data.reflection3 || '';
+		
+	document.getElementById(
+    'extensionNotes'
+	).value =
+		data.extensionNotes || '';
+		
+	document.getElementById(
+    'methodNotes'
+	).value =
+		data.methodNotes || '';
+
+    const tableBody =
+        document.getElementById(
+            'tableBody'
+        );
+
+    tableBody.innerHTML = '';
+
+    if(data.rows){
+
+        data.rows.forEach(rowData=>{
+
+            addRow();
+
+            const row =
+                tableBody.lastElementChild;
+
+            const inputs =
+                row.querySelectorAll(
+                    'input'
+                );
+
+            inputs[0].value =
+                rowData.length;
+
+            inputs[1].value =
+                rowData.t1;
+
+            inputs[2].value =
+                rowData.t2;
+
+            inputs[3].value =
+                rowData.t3;
+
+        });
+
+        calculate();
+		updateChecklist();
+    }
+}
+
+document.addEventListener(
+    'input',
+    () => {
+
+        saveData();
+
+        updateChecklist();
+
+    }
+
+);
+
+if(
+    !localStorage.getItem(
+        STORAGE_KEY
+    )
+){
+
+    for(let i=0;i<4;i++){
+
+        addRow();
+    }
+
+updateChecklist();
+}
+
+loadData();
+
+
+async function exportPDF(){
+
+    const { jsPDF } =
+        window.jspdf;
+
+    const doc =
+        new jsPDF();
+
+    let y = 20;
+
+    const addLine = (text)=>{
+
+        doc.text(
+            text,
+            15,
+            y
+        );
+
+        y += 8;
+
+    };
+
+    addLine(
+        "Pendulum Investigation Report"
+    );
+
+    y += 5;
+
+    addLine(
+        "Group: " +
+        document.getElementById(
+            "groupName"
+        ).value
+    );
+
+    addLine(
+        "Students: " +
+        document.getElementById(
+            "studentNames"
+        ).value
+    );
+
+    y += 5;
+
+    addLine(
+        "Prediction 1:"
+    );
+
+    addLine(
+        document.getElementById(
+            "prediction1"
+        ).value
+    );
+
+    y += 5;
+
+    addLine(
+        "Prediction 2:"
+    );
+
+    addLine(
+        document.getElementById(
+            "prediction2"
+        ).value
+    );
+
+    y += 10;
+
+    addLine(
+        "Best Fit Equation:"
+    );
+
+    addLine(
+        document.getElementById(
+            "equationDisplay"
+        ).innerText
+    );
+
+    addLine(
+        "R²: " +
+        document.getElementById(
+            "r2Display"
+        ).innerText
+    );
+
+    addLine(
+        "Gravity: " +
+        document.getElementById(
+            "gravityDisplay"
+        ).innerText
+    );
+
+    addLine(
+        "Percent Error: " +
+        document.getElementById(
+            "errorDisplay"
+        ).innerText
+    );
+
+	const qualityText =
+		document.getElementById(
+        "qualityDisplay"
+    )
+    .innerText
+    .replace("🟢","Excellent")
+    .replace("🟡","Good")
+    .replace("🔴","Investigate Errors");
+
+	addLine(
+		"Data Quality: " +
+		qualityText
+	);
+
+    y += 10;
+
+    addLine(
+        "Method Notes:"
+    );
+
+    addLine(
+        document.getElementById(
+            "methodNotes"
+        ).value
+    );
+
+    y += 10;
+
+    addLine(
+        "Reflection:"
+    );
+
+    addLine(
+        document.getElementById(
+            "reflection1"
+        ).value
+    );
+
+    addLine(
+        document.getElementById(
+            "reflection2"
+        ).value
+    );
+
+    addLine(
+        document.getElementById(
+            "reflection3"
+        ).value
+    );
+
+    y += 10;
+
+    addLine(
+        "Extension Notes:"
+    );
+
+    addLine(
+        document.getElementById(
+            "extensionNotes"
+        ).value
+    );
+
+    doc.save(
+        "Pendulum-Investigation.pdf"
+    );
+
+}
+
+</script>
+
+</body>
+</html>
